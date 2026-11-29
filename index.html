@@ -610,9 +610,6 @@
             gap: 10px;
             letter-spacing: 1.5px;
         }
-        .lacan-lab .card-link {
-            text-decoration: none;
-        }
 
         .carousel-indicators {
             display: flex;
@@ -1346,8 +1343,7 @@
                                 <h3 class="card-title">LACAN·LAB</h3>
                                 <p class="card-excerpt">Investigación de la Diplomatura en Inteligencia Artificial (FCE-UBA) sobre procesamiento de lenguaje natural. Un sistema multiagente responde consultas a partir de un corpus de textos de psicoanálisis lacaniano. Trabajo final integrador «El Inconsciente No Tiene API».</p>
                             </div>
-                            <!-- TODO: reemplazar # por la URL real y quitar aria-disabled. -->
-                            <a class="card-link" href="#" aria-disabled="true">Leer artículo →</a>
+                            <button type="button" class="card-link" data-modal="modal-lacan-lab" aria-haspopup="dialog" aria-controls="modal-lacan-lab">Leer artículo →</button>
                         </div>
                     </article>
 
@@ -1427,6 +1423,26 @@
         <button class="back-to-top" id="backToTop" aria-label="Volver arriba">↑</button>
 
         <!-- ===== MODALES ===== -->
+        <div class="modal-overlay" id="modal-lacan-lab" role="dialog" aria-modal="true" aria-labelledby="lacan-lab-titulo">
+            <div class="modal-content">
+                <button type="button" class="modal-close" aria-label="Cerrar artículo" onclick="closeModal('modal-lacan-lab')">✕</button>
+                <h1 class="modal-article-title" id="lacan-lab-titulo">LACAN·LAB</h1>
+                <div class="modal-article-meta">
+                    <span>Trabajo de:</span> Cristian David Brossa · 2026<br>
+                    <span>Versión web:</span> síntesis del trabajo final integrador de la Diplomatura en Inteligencia Artificial (FCE-UBA).
+                </div>
+                <div class="modal-body">
+                    <h2>De la formulación preliminar a la investigación documentada</h2>
+                    <p>LACAN·LAB explora el uso del procesamiento de lenguaje natural para investigar la obra de Jacques Lacan. El proyecto surgió de una experiencia con un analizador de viñetas clínicas. Las preguntas sobre confidencialidad y sobre el alcance de una respuesta generada orientaron el trabajo hacia otro objeto: un corpus teórico de seminarios.</p>
+                    <h2>Cómo funciona la consulta</h2>
+                    <p>Ante una pregunta, el sistema identifica el seminario pertinente y ordena fragmentos del corpus mediante BM25, un método de búsqueda por términos. El agente Investigador formula una respuesta con citas. El Auditor revisa su respaldo documental. Según la consulta, el Comparador contrasta pasajes y el Verificador examina afirmaciones puntuales.</p>
+                    <p>El lector puede volver al fragmento y a su página para cotejar la cita. Ese paso importa porque una respuesta puede citar un pasaje correctamente y aun así extraer una conclusión que el texto no sostiene.</p>
+                    <h2>Alcance y límites</h2>
+                    <p>Las pruebas mostraron que el prototipo funciona y permitieron localizar problemas de reconocimiento de texto, recuperación de fragmentos y generación de respuestas. Quedó pendiente una evaluación sistemática de la pertinencia de los resultados y de su fidelidad a las fuentes.</p>
+                    <p>El aporte del prototipo es reunir en una misma consulta la búsqueda, la respuesta y el contraste con las fuentes. La lectura de los textos y la valoración de lo que una cita permite sostener quedan a cargo de quien investiga.</p>
+                </div>
+            </div>
+        </div>
         <!-- Modal 1 -->
         <div class="modal-overlay" id="modal1">
             <div class="modal-content">
@@ -1915,10 +1931,6 @@
             const track = document.getElementById('carouselTrack');
             const dots = document.querySelectorAll('.carousel-indicators .dot');
 
-            track.querySelector('.lacan-lab .card-link[href="#"]')?.addEventListener('click', event => {
-                event.preventDefault();
-            });
-
             function updateIndicators() {
                 const scrollLeft = track.scrollLeft;
                 const cardWidth = track.querySelector('.article-card-carousel').offsetWidth + 25;
@@ -1959,6 +1971,7 @@
                 document.querySelectorAll('.modal-overlay.active').forEach(m => {
                     if (m.id !== modalId) m.classList.remove('active');
                 });
+                if (modalId === 'modal-lacan-lab') modal.querySelector('.modal-close').focus();
             }
         };
 
@@ -1967,6 +1980,7 @@
             if (modal) {
                 modal.classList.remove('active');
                 document.body.style.overflow = '';
+                if (modalId === 'modal-lacan-lab') document.querySelector('[data-modal="modal-lacan-lab"]').focus({ preventScroll: true });
             }
         };
 
@@ -1982,8 +1996,7 @@
         document.querySelectorAll('.modal-overlay').forEach(overlay => {
             overlay.addEventListener('click', function(e) {
                 if (e.target === this) {
-                    this.classList.remove('active');
-                    document.body.style.overflow = '';
+                    closeModal(this.id);
                 }
             });
         });
@@ -1991,7 +2004,7 @@
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 document.querySelectorAll('.modal-overlay.active').forEach(modal => {
-                    modal.classList.remove('active');
+                    closeModal(modal.id);
                 });
                 document.body.style.overflow = '';
             }
