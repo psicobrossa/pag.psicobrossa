@@ -255,6 +255,30 @@
             z-index: 1;
         }
 
+        .hero > .hero-quote {
+            position: absolute;
+            inset-inline: 20px;
+            bottom: 8px;
+            color: #ccc;
+            font-size: 0.8em;
+            font-weight: 300;
+            line-height: 1.5;
+        }
+        .hero-quote figcaption {
+            font-size: 0.875em;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .article-card-carousel.lacan-lab,
+            .lacan-lab .article-icon-carousel img,
+            .lacan-lab .card-link {
+                transition: none;
+            }
+            .article-card-carousel.lacan-lab:hover,
+            .lacan-lab:hover .article-icon-carousel img {
+                transform: none;
+            }
+        }
+
         .hero h2 {
             font-size: 2.5em;
             font-weight: 300;
@@ -585,6 +609,9 @@
             color: #fff;
             gap: 10px;
             letter-spacing: 1.5px;
+        }
+        .lacan-lab .card-link {
+            text-decoration: none;
         }
 
         .carousel-indicators {
@@ -1189,6 +1216,11 @@
             <h2><span class="typewriter" id="typewriter-text"></span></h2>
             <p>Psicoanálisis de orientación lacaniana: un dispositivo donde aquello que insiste en lo real encuentra en la palabra un lugar para decirse.</p>
             <a href="#agenda" class="btn-primary">Iniciar Análisis</a>
+            <figure class="hero-quote" hidden>
+                <blockquote><q></q></blockquote>
+                <figcaption><span></span> · <cite></cite></figcaption>
+            </figure>
+            <script src="citas.js"></script>
         </section>
 
         <div class="section-divider"></div>
@@ -1302,6 +1334,23 @@
                         </div>
                     </article>
 
+                    <article class="article-card-carousel reveal reveal-delay-4 lacan-lab">
+                        <div class="card-image">
+                            <div class="article-icon-carousel">
+                                <img src="lacan.png" alt="Jacques Lacan" onerror="this.classList.add('img-error')">
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div>
+                                <p class="card-category">Psicoanálisis y Tecnología</p>
+                                <h3 class="card-title">LACAN·LAB</h3>
+                                <p class="card-excerpt">Investigación de la Diplomatura en Inteligencia Artificial (FCE-UBA) sobre procesamiento de lenguaje natural. Un sistema multiagente responde consultas a partir de un corpus de textos de psicoanálisis lacaniano. Trabajo final integrador «El Inconsciente No Tiene API».</p>
+                            </div>
+                            <!-- TODO: reemplazar # por la URL real y quitar aria-disabled. -->
+                            <a class="card-link" href="#" aria-disabled="true">Leer artículo →</a>
+                        </div>
+                    </article>
+
                 </div>
             </div>
 
@@ -1309,6 +1358,7 @@
                 <span class="dot active" data-index="0"></span>
                 <span class="dot" data-index="1"></span>
                 <span class="dot" data-index="2"></span>
+                <span class="dot" data-index="3"></span>
             </div>
 
             <div class="carousel-nav">
@@ -1865,10 +1915,16 @@
             const track = document.getElementById('carouselTrack');
             const dots = document.querySelectorAll('.carousel-indicators .dot');
 
+            track.querySelector('.lacan-lab .card-link[href="#"]')?.addEventListener('click', event => {
+                event.preventDefault();
+            });
+
             function updateIndicators() {
                 const scrollLeft = track.scrollLeft;
                 const cardWidth = track.querySelector('.article-card-carousel').offsetWidth + 25;
-                const index = Math.round(scrollLeft / cardWidth);
+                const maxScroll = track.scrollWidth - track.clientWidth;
+                const atEnd = maxScroll > 0 && scrollLeft >= maxScroll - 1;
+                const index = atEnd ? dots.length - 1 : Math.round(scrollLeft / cardWidth);
                 dots.forEach((dot, i) => {
                     dot.classList.toggle('active', i === index);
                 });
